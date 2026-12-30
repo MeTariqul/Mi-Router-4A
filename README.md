@@ -12,6 +12,7 @@ By **[MeTariqul](https://github.com/MeTariqul)**
 | [R4AC-OpenWrt](R4AC-OpenWrt/README.md) | Web interface that runs on the router, and the firmware build scripts |
 | [R4AC-Flasher](R4AC-Flasher/README.md) | Windows app that installs and upgrades OpenWrt, with enforced safety checks |
 | [SPEC.md](SPEC.md) | Page-by-page specification: what is built and what is not |
+| [docs/RELEASING.md](docs/RELEASING.md) | How built firmware (.bin) files are shared: GitHub Releases, checksums, notes |
 
 ## Features
 
@@ -32,6 +33,19 @@ Then open http://localhost:8765/?mock
 
 Copy it to a router that already runs OpenWrt, or build a firmware image: see the
 [router README](R4AC-OpenWrt/README.md).
+
+## Download a ready-made image
+
+Built firmware is **not** stored in this repository. It is published on the
+**[Releases page](https://github.com/MeTariqul/Mi-Router-4A/releases/latest)**, where each
+version lists the file, its SHA-256 checksum and the flashing steps.
+
+```powershell
+# after downloading
+Get-FileHash openwrt-*-squashfs-sysupgrade.bin -Algorithm SHA256
+```
+
+To publish your own build, follow [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Tests
 

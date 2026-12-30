@@ -8,6 +8,12 @@ lightweight web interface running on the router at http://192.168.1.1.
 SoC: MediaTek MT7628 (ramips/mt76x8, mipsel_24kc). 64 MB RAM, 16 MB flash.
 NOT the Gigabit R4A (MT7621) - never use its images.
 
+## Download a pre-built image
+Built images live on the [Releases page](https://github.com/MeTariqul/Mi-Router-4A/releases/latest),
+not in this repository. Each release gives the file, its SHA-256 and the profile it was built for.
+Verify the hash before flashing, and confirm the profile matches your router (STEP 0 below).
+To publish a build of your own, see [docs/RELEASING.md](../docs/RELEASING.md).
+
 ## STEP 0: Confirm your variant (do not skip)
 Before building, confirm:
 1. Label text on the router (model + region).
@@ -168,6 +174,7 @@ bufferbloat grade, and log filters. What is still missing is listed in [SPEC.md]
 - web/ : interface source
 - overlay/ : system files added to the image
 - make-image.sh : download ImageBuilder and build · build.sh : image build · deploy.py : copy to a running router
+- output/ : built images (gitignored) · publish them with [docs/RELEASING.md](../docs/RELEASING.md)
 
 ## Credits
 

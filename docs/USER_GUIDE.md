@@ -9,6 +9,10 @@ By [MeTariqul](https://github.com/MeTariqul)
 A complete firmware with its own modern English interface, built on OpenWrt 24.10.5. You manage everything from
 one place in your browser. It needs no cloud account and no app.
 
+**Download it:** [Releases page](https://github.com/MeTariqul/Mi-Router-4A/releases/latest) — take the file
+ending in `-squashfs-sysupgrade.bin`, check its SHA-256 (shown on the same page) before flashing, and never use
+an image for a different router model.
+
 ## 2. Check your router first
 
 | | |
