@@ -24,7 +24,7 @@ Status: **Have** = already there · **Added** = added in this pass · **Later** 
 |---|---|---|---|---|
 | Global layout | sidebar, search, theme, sign out | Basic/Advanced switch | internet status and notifications in the top bar, Bangla | |
 | Setup wizard | password, Wi-Fi, country, time zone | internet type with PPPoE/fixed details, internet test, Wi-Fi QR | language, restore inside setup, mode choice | |
-| Sign-in | password, 15 min session | forgotten-password steps | HTTPS, attempt limit, two-factor | |
+| Sign-in | password, 15 min session, HTTPS on port 443 | forgotten-password steps | server-side attempt limit, two-factor | |
 | Dashboard | status, live graph, health, devices, map, alerts | latency and loss, port diagram with link speed, quick actions (restart, pause internet, guest Wi-Fi, speed test), new-device alert | ISP name, rearrangeable widgets | temperature sensor |
 | Devices | list, search, filters, rename, reserve, block, Wake-on-LAN, schedule | new and private-address badges, first seen, CSV export | vendor names, groups, speed limit, priority | |
 | Internet | DHCP, PPPoE, fixed, DNS, MTU, IPv6 | connect / disconnect, connection log with plain PPPoE errors, shared-address (CGNAT) warning, cloned MAC | VLAN tag | cellular, USB tethering |

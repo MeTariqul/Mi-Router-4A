@@ -46,7 +46,7 @@ function showLogin(msg = "") {
   l.innerHTML = html`<form class="panel" data-form="login"><span class="brand-mark">${icon("wifi")}</span><div><h1>${St.ui?.router_name || "R4AC Router"}</h1><p class="muted">Sign in with your router password.</p></div>${field("Password", "password", "", { type: "password", autocomplete: "current-password" })}<div id="loginErr" class="note bad" role="alert" ${msg ? "" : "hidden"}>${msg}</div><button class="btn primary">Sign in</button><p class="small muted">Forgotten it? With the router on, hold the reset button for about 10 seconds. This erases every setting.</p><p class="small muted">By <a href="https://github.com/MeTariqul" target="_blank" rel="noopener">MeTariqul</a></p></form>`;
   l.querySelector("input").focus();
 }
-Forms.login = async v => { try { await Api.login(v.password); } catch (e) { const x = $("loginErr"); x.hidden = false; x.textContent = e.code === 6 ? "That password is not right." : "Could not reach the router: " + e.message; return; } enter(); };
+Forms.login = async v => { try { await Api.login(v.password); } catch (e) { const x = $("loginErr"); x.hidden = false; x.textContent = e.throttled ? e.message : e.code === 6 ? "That password is not right." : "Could not reach the router: " + e.message; return; } enter(); };
 Acts.logout = async () => { await Api.logout(); showLogin(); };
 async function enter() {
   $("login").hidden = true; $("app").hidden = false; drawBanner(); await loadLook(); show();
@@ -120,5 +120,5 @@ window.addEventListener("resize", () => { if ($("traffic")) drawTraffic(); });
   Api.onExpired = () => showLogin("You were signed out. Sign in again to continue.");
   if (new URLSearchParams(location.search).has("mock")) { await new Promise(r => { const s = document.createElement("script"); s.src = "js/mock.js"; s.onload = s.onerror = r; document.head.append(s); }); if (Api.mock) { await Api.login("demo"); return enter(); } }
   if (Api.sid && await Api.raw(Api.sid, "session", "access", { scope: "ubus", object: "session", function: "access" }).then(r => r.access !== false, () => false)) return enter();
-  Api.clear(); try { await Api.login(""); enter(); } catch { showLogin(); }     // a new router has no password yet
+  Api.clear(); try { await Api.login("", { probe: true }); enter(); } catch { showLogin(); }     // a new router has no password yet
 })();

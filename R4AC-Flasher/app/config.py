@@ -25,6 +25,8 @@ FORBIDDEN_PARTITIONS = {"Bootloader", "Factory", "bootloader", "factory", "u-boo
 DEFAULTS = {
     "theme": "light",
     "demo_mode": False,
+    # The SSH command box runs arbitrary commands as root: off until the user asks for it.
+    "expert_shell": False,
     "backup_dir": os.path.join(CONFIG_DIR, "backups"),
     "firmware_dir": os.path.join(CONFIG_DIR, "firmware"),
     "ssh_timeout": 15,

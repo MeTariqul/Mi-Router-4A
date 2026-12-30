@@ -1,10 +1,44 @@
 """SSH connection management for the router."""
+import os
 import socket
 import time
 
 import paramiko
 
 from app import config, logger
+
+KNOWN_HOSTS = os.path.join(os.path.expanduser("~"), ".r4ac_flasher", "known_hosts")
+
+
+def _read_known():
+    try:
+        with open(KNOWN_HOSTS, encoding="utf-8") as f:
+            return {line.split()[0]: line.strip() for line in f if line.strip() and not line.startswith("#")}
+    except OSError:
+        return {}
+
+
+class TrustOnFirstUse(paramiko.MissingHostKeyPolicy):
+    """Remember a router's SSH key the first time, and refuse it if it ever changes.
+
+    Accepting every key silently (AutoAddPolicy) lets any machine on the LAN claim
+    to be the router and read the password typed into this app.
+    """
+
+    def missing_host_key(self, client, hostname, key):
+        line = "%s %s %s" % (hostname, key.get_name(), key.get_base64())
+        old = _read_known().get(hostname)
+        if old:
+            if old != line:
+                raise SSHError(
+                    "The SSH key of %s has CHANGED. Someone may be intercepting this "
+                    "connection. If you really reinstalled the router, delete the old "
+                    "line for %s in %s." % (hostname, hostname, KNOWN_HOSTS))
+            return
+        os.makedirs(os.path.dirname(KNOWN_HOSTS), exist_ok=True)
+        with open(KNOWN_HOSTS, "a", encoding="utf-8") as f:
+            f.write(line + "\n")
+        logger.logger.warning("New SSH host key for %s saved to %s", hostname, KNOWN_HOSTS)
 
 
 class SSHError(Exception):
@@ -22,7 +56,7 @@ class RouterSSH:
         self.host = host
         try:
             c = paramiko.SSHClient()
-            c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            c.set_missing_host_key_policy(TrustOnFirstUse())
             kwargs = dict(hostname=host, port=port, username=user, timeout=timeout,
                           banner_timeout=timeout, auth_timeout=timeout)
             if key_file:

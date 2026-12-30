@@ -79,8 +79,15 @@ class Api:
         state["theme"] = config.get("theme", "light")
         state["version"] = config.VERSION
         state["variants"] = config.VARIANTS
+        state["expert_shell"] = bool(config.get("expert_shell", False))
         state["last_firmware"] = os.path.basename(STATE["last_firmware"]) if STATE["last_firmware"] else None
         return state
+
+    def set_expert_shell(self, enabled):
+        """The SSH box runs arbitrary commands as root, so it is off until asked for."""
+        config.set("expert_shell", bool(enabled))
+        _log("SSH command box %s" % ("enabled" if enabled else "disabled"))
+        return {"ok": True}
 
     def set_demo(self, enabled):
         if STATE["busy"]:
@@ -296,9 +303,11 @@ class Api:
     def ssh_exec(self, cmd):
         if not STATE["connected"]:
             return _fail("Not connected")
+        if not config.get("expert_shell", False):
+            return _fail("The SSH command box is turned off. Turn it on in the Tools page first.")
         try:
             rc, out, err = STATE["ssh"].exec(cmd)
-            _log("ssh> %s" % cmd)
+            _log("ssh> %s" % logger.redact(cmd))
             return {"ok": True, "rc": rc, "stdout": out, "stderr": err}
         except Exception as e:
             return _fail(e)

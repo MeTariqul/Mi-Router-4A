@@ -1,6 +1,7 @@
 """Central logging for R4AC Flasher."""
 import logging
 import os
+import re
 import sys
 from datetime import datetime
 
@@ -24,13 +25,18 @@ _sh.setFormatter(_fmt)
 logger.addHandler(_sh)
 
 
+# Anything that looks like `password=...`, `--token ...` or `secret: ...` is hidden in logs.
+_SECRET = re.compile(r"(?i)(\b(?:password|passwd|pwd|secret|token|api[_-]?key|key)\b\s*(?:[=:]\s*|\s+))(\S+)")
+
+
+def redact(text):
+    """Replace anything that looks like a credential with (removed)."""
+    return _SECRET.sub(r"\1(removed)", str(text))
+
+
 def log_command(cmd, redact_passwords=True):
-    """Log a command, redacting obvious password tokens."""
-    safe = cmd
-    if redact_passwords:
-        for token in ("passwd", "password"):
-            # best-effort: do not print raw secrets; commands themselves rarely contain them
-            pass
+    """Log a command, hiding anything that looks like a password or key."""
+    safe = redact(cmd) if redact_passwords else str(cmd)
     logger.info("CMD: %s", safe)
 
 

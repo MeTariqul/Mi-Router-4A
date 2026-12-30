@@ -106,7 +106,7 @@ extend("security", async () => {
 Forms.protect = async v => { if (await saveOps(Ops.protect({ fw: St.fw, ...v }), "Firewall settings saved")) reload(); };
 
 /* ---------- Diagnostics: speed test ---------- */
-const SPEED_URL = "http://speed.cloudflare.com/__down?bytes=10000000";
+const SPEED_URL = "https://speed.cloudflare.com/__down?bytes=10000000";
 extend("diagnose", async () => panel("Speed test", "Downloads 10 MB from Cloudflare to the router, and measures how much slower replies get meanwhile. It uses your data allowance.", html`<button class="btn primary" data-act="speedTest">${icon("bolt")}Start test</button><div id="speedOut" style="margin-top:16px"></div>`, { cls: "c12" }));
 Acts.speedTest = async (_, btn) => {
   const out = $("speedOut"); btn.disabled = true;

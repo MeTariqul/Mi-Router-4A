@@ -88,8 +88,8 @@ The **Basic / Advanced** button at the top shows extra settings. **Ctrl+K** sear
 - Use WPA2 or WPA3, and a different password for Wi-Fi and for the router.
 - Download a backup from **Maintenance** after you finish setting up, and keep it private.
 - Open ports and DMZ only when you need them.
-- Use https://192.168.1.1/ to encrypt the password on your network. Your browser warns once, because the router
-  makes its own certificate.
+- Use https://192.168.1.1/ when you type the password, so it is encrypted on your network. The firmware also
+  answers on plain http://; your browser warns once, because the router makes its own certificate.
 
 ## 7. If something goes wrong
 

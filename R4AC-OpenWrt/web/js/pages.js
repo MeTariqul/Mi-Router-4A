@@ -317,7 +317,7 @@ Acts.hsBoot = async name => {
 };
 Forms.hsConn = async v => {
   if (!St.hs.main) return bad("HotZone is not installed on this router.");
-  if (!/^https?:\/\/[^\s/]+/.test(v.api_base || "")) return bad("The web app address must start with http:// or https://.");
+  if (!/^https:\/\//.test(v.api_base || "")) return bad("The web app address must start with https://. The sync key is sent to it, so it cannot travel in clear text.");
   if (!v.api_key) return bad("The sync key cannot be empty.");
   const ops = [{ op: "set", config: "hotspot", section: St.hs.main.id, values: {
     api_base: String(v.api_base).replace(/\/+$/, ""), api_key: v.api_key,

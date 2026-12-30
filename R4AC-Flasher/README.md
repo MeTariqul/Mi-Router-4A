@@ -15,6 +15,7 @@ python main.py
 Build a single `.exe` (output in `dist/`):
 
 ```powershell
+pip install -r requirements-dev.txt
 python build.py
 ```
 
@@ -37,8 +38,20 @@ The download step needs internet as well as the router cable.
 - You must type `FLASH` or `UPGRADE`.
 - Reconnecting or changing demo mode clears every earlier check.
 - The installer writes only to `OS1` (first install) or through `sysupgrade`. There is no force option.
+- The image and the checksum that verifies it both come from `downloads.openwrt.org`, so a compromised mirror
+  could serve a matching pair. The release name is restricted to `x.y.z`, so it cannot be pointed elsewhere.
+- Router SSH keys are checked against `~/.r4ac_flasher/known_hosts` (see below).
 
-The **Tools** page also has a root command box for experts. It is not covered by these rules.
+The **Tools** page also has a root command box for experts. It is off until you turn it on, and it is not
+covered by these rules.
+
+## Connections and logs
+
+- Router SSH keys are remembered in `~/.r4ac_flasher/known_hosts`. The first connection to a router records its
+  key; if that key ever changes, the app refuses to connect instead of handing your password to whatever
+  answered. Delete the line for that address in the file only if you really reinstalled the router.
+- Commands are written to `~/.r4ac_flasher/logs/r4ac_flasher.log` with anything that looks like a password,
+  key or token replaced by `(removed)`. Passwords are never logged.
 
 ## Demo mode
 

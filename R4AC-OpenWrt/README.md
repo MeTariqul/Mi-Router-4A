@@ -141,12 +141,20 @@ bufferbloat grade, and log filters. What is still missing is listed in [SPEC.md]
 ## Safety
 - Settings are applied with OpenWrt's rollback: if the browser cannot reach the router afterwards, the change is undone.
   Changing the router's own address cannot use rollback and says so first.
-- The permission file (overlay/usr/share/rpcd/acl.d/custom-ui.json) lists each right and command.
+- The permission file (overlay/usr/share/rpcd/acl.d/custom-ui.json) lists each right and command. It is
+  root-equivalent by design, so it is only ever given to the root user of this interface.
 - The customer Wi-Fi of the HotZone hotspot (`r4hs_*`, the `hotspot` network) is set up on the Hotspot page and
   nowhere else: the Wi-Fi page and the first-run setup leave it alone, and the security check does not judge it,
   because nobody gets online until the captive portal has allowed them.
 - Erasing and flashing need a typed word. Never write Bootloader or Factory.
-- The page is served over HTTP, so use a trusted cable or Wi-Fi when typing passwords.
+- The firmware serves the page over HTTPS on port 443 as well as HTTP on port 80; the certificate is the
+  router's own, so the browser warns once. Type the password over `https://` — over plain `http://` it crosses
+  the network in clear text.
+- A wrong password makes the sign-in page wait longer each time (up to 30 seconds), so guessing through this
+  page is slow. A limit on the router itself and two-factor are still to do (see SPEC.md).
+- The page sends a Content-Security-Policy that keeps scripts to this origin and stops it being framed.
+  Note that a policy sent in the HTML `<meta>` tag cannot enforce the "do not frame me" rule: that needs an
+  HTTP header, which uhttpd does not offer. On an all-HTTP network a hostile page could still frame it.
 
 ## Test checklist on real hardware (mostly still to do)
 - [x] Image builds, fits in 16 MB and installs

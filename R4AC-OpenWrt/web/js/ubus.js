@@ -52,13 +52,36 @@ const Api = {
   /* For optional data: returns the fallback instead of throwing. */
   try(obj, method, params, fallback = {}) { return this.call(obj, method, params).catch(() => fallback); },
 
-  async login(password) {
-    const r = await this.raw(NO_SESSION, "session", "login", { username: "root", password, timeout: 900 });
-    if (!r.ubus_rpc_session) throw new UbusError(6);
-    this.sid = r.ubus_rpc_session;
-    this.noPassword = password === "";
-    sessionStorage.setItem("r4ac_sid", this.sid);
-    sessionStorage.setItem("r4ac_nopass", this.noPassword ? "1" : "0");
+  /* Throttle for wrong passwords: waiting grows with each failure, so guessing through
+     this page is slow. A probe (does this router have a password yet?) never counts. */
+  _fails: 0,
+  _lockedUntil: 0,
+  async login(password, opts = {}) {
+    const probe = !!opts.probe;
+    const now = Date.now();
+    if (!probe && now < this._lockedUntil) {
+      const wait = Math.ceil((this._lockedUntil - now) / 1000);
+      const e = new Error("Too many wrong passwords. Try again in " + wait + " second" + (wait === 1 ? "" : "s") + ".");
+      e.throttled = true;
+      throw e;
+    }
+    try {
+      const r = await this.raw(NO_SESSION, "session", "login", { username: "root", password, timeout: 900 });
+      if (!r.ubus_rpc_session) throw new UbusError(6);
+      this._fails = 0;
+      this._lockedUntil = 0;
+      this.sid = r.ubus_rpc_session;
+      this.noPassword = password === "";
+      sessionStorage.setItem("r4ac_sid", this.sid);
+      sessionStorage.setItem("r4ac_nopass", this.noPassword ? "1" : "0");
+    } catch (e) {
+      // Only a refusal counts: a dropped connection must not lock anyone out.
+      if (!probe && e instanceof UbusError && e.code === 6) {
+        this._fails += 1;
+        this._lockedUntil = Date.now() + Math.min(30000, 500 * 2 ** Math.min(this._fails, 6));
+      }
+      throw e;
+    }
   },
   clear() { this.sid = null; sessionStorage.removeItem("r4ac_sid"); sessionStorage.removeItem("r4ac_nopass"); },
   async logout() { await this.raw(this.sid || NO_SESSION, "session", "destroy", {}).catch(() => {}); this.clear(); },

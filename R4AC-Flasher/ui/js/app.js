@@ -112,10 +112,12 @@ Acts.settingsBackup = async () => { const r = await work(api.backup_settings());
 
 /* ---------- Tools ---------- */
 Pages.tools = () => !S.connected ? needConnection("Tools") : html`${panel("Network tests", "Run from the router.", html`<form data-form="tool"><div class="form-grid">${field("Address", "host", "openwrt.org", { required: true })}${field("Test", "tool", "ping", { options: [["ping", "Ping"], ["trace", "Traceroute"], ["dns", "DNS lookup"]] })}</div><div class="actions"><button class="btn primary">Run test</button></div></form><pre id="toolOut" hidden style="margin-top:14px"></pre>`)}
-  ${panel("SSH command", "For experts. Commands run as root with no safety checks, so a mistake here can break the router.", html`<form data-form="term">${field("Command", "cmd", "", { required: true, placeholder: "cat /proc/mtd", autocomplete: "off" })}<div class="actions"><button class="btn">Run command</button></div></form><pre id="termOut" hidden style="margin-top:14px"></pre>`)}`;
+  ${panel("SSH command", "For experts. Commands run as root with no safety checks, so a mistake here can break the router.", S.expert_shell ? html`<form data-form="term">${field("Command", "cmd", "", { required: true, placeholder: "cat /proc/mtd", autocomplete: "off" })}<div class="actions"><button class="btn">Run command</button><button type="button" class="btn sm" data-act="expertOff">Turn off</button></div></form><pre id="termOut" hidden style="margin-top:14px"></pre>` : html`<p class="muted">The box is off. Anything typed here runs as root on the router, so it only opens when you ask for it.</p><div class="actions"><button class="btn" data-act="expertOn">Turn on the SSH command box</button></div>`)}`;
 const output = (id, text) => { const o = $(id); o.hidden = false; o.textContent = text; };
 Forms.tool = async v => { output("toolOut", "Running…"); const r = await api.run_tool(v.tool, v.host); output("toolOut", r.ok ? r.output : r.error); };
 Forms.term = async v => { output("termOut", "Running…"); const r = await api.ssh_exec(v.cmd); output("termOut", r.ok ? `${r.stdout}${r.stderr}\n[exit code ${r.rc}]` : r.error); };
+Acts.expertOn = async () => { const r = await api.set_expert_shell(true); if (!r.ok) return toast(r.error, "bad"); await refresh(); await show(); };
+Acts.expertOff = async () => { await api.set_expert_shell(false); await refresh(); await show(); };
 
 /* ---------- Recovery, logs, settings ---------- */
 Pages.recovery = () => {

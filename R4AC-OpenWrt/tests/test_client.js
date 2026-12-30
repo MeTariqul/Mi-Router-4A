@@ -19,6 +19,13 @@ test("a wrong password is an error, not a silent success", async () => {
   await assert.rejects(Api.login("nope"), e => e.code === 6);
   assert.strictEqual(Api.sid, null);
 });
+test("wrong passwords are throttled, and the password probe is not", async () => {
+  const { Api } = client(() => ({ result: [6] }));
+  await assert.rejects(Api.login("", { probe: true }), e => e.code === 6);   // does this router have a password yet?
+  await assert.rejects(Api.login("nope"), e => e.code === 6);                // first real try still goes through
+  await assert.rejects(Api.login("nope"), e => e.throttled === true);        // now it waits
+  assert.ok(Api._lockedUntil > Date.now());
+});
 test("an expired session signs the user out", async () => {
   const { Api } = client(() => ({ error: { code: -32002, message: "Access denied" } }));
   let expired = false; Api.sid = "old"; Api.onExpired = () => { expired = true; };

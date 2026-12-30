@@ -106,6 +106,11 @@ def verify_backup_checksums(backup_dir):
             if len(parts) != 2:
                 continue
             expected, name = parts
+            # a checksums file must only ever name files inside this folder
+            if name in (".", "..") or os.path.basename(name) != name or os.path.isabs(name):
+                ok = False
+                msgs.append("SKIPPED unsafe name in %s: %s" % (CHECKSUM_FILE, name))
+                continue
             path = os.path.join(backup_dir, name)
             if not os.path.exists(path):
                 ok = False

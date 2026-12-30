@@ -1,0 +1,11 @@
+#!/bin/sh
+# Serve the router page over HTTPS as well as HTTP, so the router password is not
+# sent across the network in clear text.
+# uhttpd creates its self-signed certificate on first start, using px5g and
+# libustream-mbedtls, which the image always contains (build.sh PACKAGES).
+# HTTP stays available as well: a redirect to a self-signed certificate would only
+# teach people to click through warnings on every visit.
+uci -q get uhttpd.main.listen_https >/dev/null 2>&1 && exit 0
+uci add_list uhttpd.main.listen_https='0.0.0.0:443'
+uci commit uhttpd
+exit 0

@@ -42,7 +42,7 @@ fi
 mkdir -p "$OUT"
 make -C "$IB" image \
   PROFILE="$PROFILE" \
-  PACKAGES="px5g-mbedtls libustream-mbedtls uhttpd uhttpd-mod-ubus rpcd rpcd-mod-file rpcd-mod-iwinfo rpcd-mod-luci rpcd-mod-ucode cgi-io iwinfo $EXTRA" \
+  PACKAGES="px5g-mbedtls libustream-mbedtls ca-bundle uhttpd uhttpd-mod-ubus rpcd rpcd-mod-file rpcd-mod-iwinfo rpcd-mod-luci rpcd-mod-ucode cgi-io iwinfo $EXTRA" \
   FILES="$FILES" \
   BIN_DIR="$BIN"
 

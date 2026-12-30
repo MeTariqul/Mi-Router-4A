@@ -14,7 +14,6 @@ _original_v1/
 _removed_hotspot/
 /*.py
 /*.ps1
-R4AC-OpenWrt/overlay/www/js/
 
 # Build output and caches (attach firmware to a GitHub release instead)
 R4AC-OpenWrt/output/
@@ -23,6 +22,19 @@ build/
 *.spec
 *.exe
 *.bin
+*.img
 __pycache__/
 .pytest_cache/
 *.log
+
+# Archives, firmware blobs and private keys must never be committed
+*.tar.*
+*.tgz
+*.zst
+*.xz
+*.zip
+*.key
+*.pem
+*.ppk
+id_rsa*
+*.cmd

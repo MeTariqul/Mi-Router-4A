@@ -1,6 +1,6 @@
 {
   "r4ac-ui": {
-    "description": "Rights needed by the R4AC web interface, and nothing more",
+    "description": "Rights needed by the R4AC web interface. Root-equivalent: it can write root's crontab and SSH keys, run sysupgrade and firstboot, start and stop services and change every setting. Assign it only to the root user of this interface, never to a restricted rpcd user.",
     "read": {
       "cgi-io": [
         "backup"
@@ -42,7 +42,7 @@
         "/usr/bin/nslookup": [
           "exec"
         ],
-        "/bin/uclient-fetch -q -O /dev/null http://speed.cloudflare.com/__down?bytes=10000000": [
+        "/bin/uclient-fetch -q -O /dev/null https://speed.cloudflare.com/__down?bytes=10000000": [
           "exec"
         ],
         "/usr/sbin/r4ac-watchdog": [

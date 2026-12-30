@@ -16,6 +16,7 @@ PLUGIN = "usr/share/rpcd/ucode/r4ac"
 EXECUTABLE = "/usr/sbin/r4ac-watchdog /usr/sbin/r4ac-repeater /www/cgi-bin/luci"
 REDIRECT = "etc/uci-defaults/99-r4ac-redirect"
 CREDITS = "etc/uci-defaults/99-r4ac-credits"
+HTTPS = "etc/uci-defaults/99-r4ac-https"
 
 
 def files():
@@ -44,8 +45,61 @@ def run(client, command, data=None):
         raise RuntimeError("%s failed with code %d" % (command, code))
 
 
+KNOWN_HOSTS = os.path.join(os.path.expanduser("~"), ".r4ac_flasher", "known_hosts")
+
+
+def _read_known():
+    try:
+        with open(KNOWN_HOSTS, encoding="utf-8") as f:
+            return {line.split()[0]: line.strip() for line in f if line.strip() and not line.startswith("#")}
+    except OSError:
+        return {}
+
+
+def _write_known(host, line):
+    os.makedirs(os.path.dirname(KNOWN_HOSTS), exist_ok=True)
+    with open(KNOWN_HOSTS, "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
+
+class TrustOnFirstUse(paramiko.MissingHostKeyPolicy):
+    """Remember a router's SSH key the first time, and refuse it if it ever changes.
+
+    Accepting every key silently (AutoAddPolicy) lets any machine on the LAN claim
+    to be the router and read the password typed into this tool.
+    """
+
+    def __init__(self, prompt=True):
+        self.prompt = prompt
+
+    def missing_host_key(self, client, hostname, key):
+        line = "%s %s %s" % (hostname, key.get_name(), key.get_base64())
+        known = _read_known()
+        old = known.get(hostname)
+        if old:
+            if old != line:
+                raise paramiko.SSHException(
+                    "The SSH key of %s has CHANGED. Someone may be intercepting this "
+                    "connection. If you really reinstalled the router, delete the old "
+                    "line for %s in %s." % (hostname, hostname, KNOWN_HOSTS))
+            return
+        if self.prompt and sys.stdin.isatty():
+            print("First SSH connection to %s" % hostname)
+            print("  key: %s %s" % (key.get_name(), key.get_base64()[:40] + "..."))
+            answer = input("Trust this key? [y/N] ").strip().lower()
+            if answer not in ("y", "yes"):
+                sys.exit("Stopped: the key of %s was not trusted." % hostname)
+        _write_known(hostname, line)
+        print("Saved the SSH key of %s to %s" % (hostname, KNOWN_HOSTS))
+
+
+def host_key_policy(host):
+    return TrustOnFirstUse()
+
+
 def connect(client, host, password):
     """A router without a password wants SSH "none" sign-in, not an empty password."""
+    client.set_missing_host_key_policy(host_key_policy(host))
     try:
         client.connect(host, username="root", password=password or None, timeout=10, look_for_keys=False, allow_agent=False)
     except paramiko.AuthenticationException:
@@ -66,7 +120,6 @@ def main():
     if password is None:
         password = getpass.getpass("Root password for %s (Enter if none): " % host)
     client = paramiko.SSHClient()
-    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
     connect(client, host, password)
     try:
         run(client, "mkdir -p /www/js /www/css /www/cgi-bin /usr/share/rpcd/ucode; true")
@@ -79,8 +132,10 @@ def main():
                 run(client, "cat > " + remote, f.read().replace(b"\r\n", b"\n"))
             print("uploaded", remote)
         run(client, "chmod 755 " + EXECUTABLE + " && /etc/init.d/rpcd restart")
-        with open(os.path.join(HERE, "overlay", *REDIRECT.split("/")), "rb") as f:
-            run(client, "sh && /etc/init.d/uhttpd restart", f.read().replace(b"\r\n", b"\n"))
+        for script in (REDIRECT, HTTPS):
+            with open(os.path.join(HERE, "overlay", *script.split("/")), "rb") as f:
+                run(client, "sh", f.read().replace(b"\r\n", b"\n"))
+        run(client, "/etc/init.d/uhttpd restart")
         with open(os.path.join(HERE, "overlay", *CREDITS.split("/")), "rb") as f:
             run(client, "sh", f.read().replace(b"\r\n", b"\n"))
     finally:
