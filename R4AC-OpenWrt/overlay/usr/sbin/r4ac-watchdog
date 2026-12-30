@@ -1,0 +1,29 @@
+#!/bin/sh
+# Run every 2 minutes from cron. Restarts the internet port when the internet stops answering.
+# Usage: r4ac-watchdog [reboot]   "reboot" also restarts the router after a long outage.
+STATE=/tmp/r4ac-watchdog
+
+for host in 1.1.1.1 8.8.8.8 9.9.9.9; do
+	if ping -c 1 -W 3 "$host" >/dev/null 2>&1; then
+		rm -f "$STATE"
+		exit 0
+	fi
+done
+
+fails=$(($(cat "$STATE" 2>/dev/null || echo 0) + 1))
+echo "$fails" > "$STATE"
+
+# third failure (about 6 minutes), then every 10 minutes
+if [ $((fails % 5)) -eq 3 ]; then
+	logger -t r4ac-watchdog "no internet after $fails checks, restarting the internet port"
+	ifup wan
+	ifup wwan 2>/dev/null
+fi
+
+# after about 20 minutes, and never within an hour of the last start
+if [ "$1" = "reboot" ] && [ "$fails" -ge 10 ] && [ "$(cut -d. -f1 /proc/uptime)" -gt 3600 ]; then
+	logger -t r4ac-watchdog "still no internet, restarting the router"
+	rm -f "$STATE"
+	reboot
+fi
+exit 0

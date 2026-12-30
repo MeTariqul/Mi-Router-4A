@@ -1,0 +1,28 @@
+/* Colour roles. Chart colours are a colour-blind-checked pair and stay fixed whatever the accent. */
+:root {
+  color-scheme: light;
+  --bg: #f3f5f8; --surface: #fff; --surface-2: #f7f9fb; --line: #dfe4eb; --line-strong: #8b95a5;
+  --text: #16202e; --muted: #566375;
+  --accent: #1d5fd6; --accent-ink: var(--accent); --on-accent: #fff;
+  --tint: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  --good: #0a7a1c; --warn: #8a5300; --bad: #bf2c2d;
+  --good-bg: #e5f5e7; --warn-bg: #fdf0d3; --bad-bg: #fce8e7;
+  --series-1: #257de0; --series-2: #f47230;
+  --shadow: 0 1px 2px rgb(22 32 46 / .05); --shadow-lg: 0 18px 50px rgb(22 32 46 / .22);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f141b; --surface: #181f29; --surface-2: #1e2632; --line: #2c3645; --line-strong: #6d7a8d;
+  --text: #e7ecf3; --muted: #9dabbd;
+  --accent-ink: color-mix(in srgb, var(--accent) 45%, #fff);
+  --tint: color-mix(in srgb, var(--accent) 24%, var(--surface));
+  --good: #5fd272; --warn: #f3bd55; --bad: #ff8f8c;
+  --good-bg: #16321d; --warn-bg: #3a2d10; --bad-bg: #421f20;
+  --series-1: #338ced; --series-2: #e76624;
+  --shadow: none; --shadow-lg: 0 18px 50px rgb(0 0 0 / .6);
+}
+:root[data-accent="green"] { --accent: #15773a; }
+:root[data-accent="orange"] { --accent: #b84a0c; }
+:root[data-accent="red"] { --accent: #b92a2f; }
+:root[data-accent="purple"] { --accent: #6b45cf; }
+:root[data-accent="teal"] { --accent: #0b7069; }

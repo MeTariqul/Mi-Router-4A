@@ -1,0 +1,5 @@
+config r4ac_ui 'appearance'
+	option theme 'auto'
+	option accent 'blue'
+	option density 'comfortable'
+	option router_name 'R4AC Router'

@@ -1,0 +1,22 @@
+// Sets the router password. The password goes to passwd on its input, never through a command line.
+'use strict';
+
+import { popen } from 'fs';
+
+return {
+	r4ac: {
+		setPassword: {
+			args: { password: '' },
+			call: function(req) {
+				let pw = req.args?.password;
+				if (type(pw) != 'string' || length(pw) < 8 || match(pw, /[\r\n]/))
+					return { result: false };
+				let p = popen('/bin/busybox passwd root >/dev/null 2>&1', 'w');
+				if (!p)
+					return { result: false };
+				p.write(pw + '\n' + pw + '\n');
+				return { result: p.close() == 0 };
+			}
+		}
+	}
+};

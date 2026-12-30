@@ -1,0 +1,3 @@
+# Router scripts must keep Linux line endings, also when checked out on Windows.
+* text=auto eol=lf
+*.png binary

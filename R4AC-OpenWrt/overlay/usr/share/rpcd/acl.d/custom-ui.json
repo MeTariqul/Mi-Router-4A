@@ -1,0 +1,183 @@
+{
+  "r4ac-ui": {
+    "description": "Rights needed by the R4AC web interface, and nothing more",
+    "read": {
+      "cgi-io": [
+        "backup"
+      ],
+      "uci": [
+        "dhcp",
+        "dropbear",
+        "firewall",
+        "hotspot",
+        "network",
+        "nodogsplash",
+        "r4ac_ui",
+        "sqm",
+        "system",
+        "wireless"
+      ],
+      "file": {
+        "/etc/crontabs/root": [
+          "read"
+        ],
+        "/etc/dropbear/authorized_keys": [
+          "read"
+        ],
+        "/sbin/ip -4 neigh show": [
+          "exec"
+        ],
+        "/sbin/logread": [
+          "exec"
+        ],
+        "/bin/ping": [
+          "exec"
+        ],
+        "/usr/bin/traceroute": [
+          "exec"
+        ],
+        "/sbin/swconfig dev switch0 show": [
+          "exec"
+        ],
+        "/usr/bin/nslookup": [
+          "exec"
+        ],
+        "/bin/uclient-fetch -q -O /dev/null http://speed.cloudflare.com/__down?bytes=10000000": [
+          "exec"
+        ],
+        "/usr/sbin/r4ac-watchdog": [
+          "read"
+        ],
+        "/usr/bin/etherwake": [
+          "read"
+        ],
+        "/usr/sbin/r4ac-repeater": [
+          "read"
+        ]
+      },
+      "ubus": {
+        "file": [
+          "read",
+          "exec",
+          "stat"
+        ],
+        "iwinfo": [
+          "info",
+          "assoclist",
+          "freqlist",
+          "scan",
+          "txpowerlist"
+        ],
+        "luci-rpc": [
+          "getDHCPLeases",
+          "getHostHints"
+        ],
+        "network.device": [
+          "status"
+        ],
+        "network.interface": [
+          "dump"
+        ],
+        "network.wireless": [
+          "status"
+        ],
+        "rc": [
+          "list"
+        ],
+        "system": [
+          "board",
+          "info"
+        ],
+        "uci": [
+          "get"
+        ]
+      }
+    },
+    "write": {
+      "cgi-io": [
+        "upload"
+      ],
+      "uci": [
+        "dhcp",
+        "dropbear",
+        "firewall",
+        "hotspot",
+        "network",
+        "nodogsplash",
+        "r4ac_ui",
+        "sqm",
+        "system",
+        "wireless"
+      ],
+      "file": {
+        "/etc/crontabs/root": [
+          "write"
+        ],
+        "/etc/dropbear/authorized_keys": [
+          "write"
+        ],
+        "/tmp/backup.tar.gz": [
+          "write"
+        ],
+        "/tmp/firmware.bin": [
+          "write"
+        ],
+        "/bin/tar -tzf /tmp/backup.tar.gz": [
+          "exec"
+        ],
+        "/sbin/sysupgrade --restore-backup /tmp/backup.tar.gz": [
+          "exec"
+        ],
+        "/sbin/sysupgrade --test /tmp/firmware.bin": [
+          "exec"
+        ],
+        "/sbin/sysupgrade /tmp/firmware.bin": [
+          "exec"
+        ],
+        "/sbin/sysupgrade -n /tmp/firmware.bin": [
+          "exec"
+        ],
+        "/sbin/firstboot -r -y": [
+          "exec"
+        ],
+        "/usr/bin/etherwake": [
+          "exec"
+        ],
+        "/usr/bin/hotspot-passwords": [
+          "exec"
+        ]
+      },
+      "ubus": {
+        "file": [
+          "write",
+          "remove",
+          "exec"
+        ],
+        "r4ac": [
+          "setPassword"
+        ],
+        "network.interface.wan": [
+          "up",
+          "down"
+        ],
+        "rc": [
+          "init"
+        ],
+        "system": [
+          "reboot",
+          "validate_firmware_image"
+        ],
+        "uci": [
+          "add",
+          "set",
+          "delete",
+          "apply",
+          "confirm",
+          "revert",
+          "commit",
+          "rollback"
+        ]
+      }
+    }
+  }
+}

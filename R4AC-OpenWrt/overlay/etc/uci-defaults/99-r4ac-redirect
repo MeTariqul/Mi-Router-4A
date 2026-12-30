@@ -1,0 +1,7 @@
+#!/bin/sh
+# Any unknown address on the router leads to the router page.
+uci set uhttpd.main.error_page=/404.html
+uci -q delete uhttpd.main.lua_prefix
+uci -q delete uhttpd.main.ucode_prefix
+uci commit uhttpd
+exit 0

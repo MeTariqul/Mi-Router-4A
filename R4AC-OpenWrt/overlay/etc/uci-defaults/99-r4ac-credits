@@ -1,0 +1,4 @@
+#!/bin/sh
+# Credit line shown at SSH sign-in.
+grep -q 'github.com/MeTariqul' /etc/banner || echo ' R4AC interface and firmware by MeTariqul - https://github.com/MeTariqul' >> /etc/banner
+exit 0

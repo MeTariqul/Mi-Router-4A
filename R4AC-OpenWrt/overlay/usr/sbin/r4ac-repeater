@@ -1,0 +1,40 @@
+#!/bin/sh
+# Run every 2 minutes from cron while repeater mode is on.
+# A link that cannot connect can stop the router's own Wi-Fi on that band, so it is paused and retried later.
+STATE=/tmp/r4ac-repeater
+[ -n "$(uci -q get wireless.r4ac_repeater.device)" ] || exit 0
+# leave Wi-Fi alone while it is switched off, for example by the Wi-Fi hours schedule
+ubus call network.wireless status | jsonfilter -e '@.*.up' | grep -q true || exit 0
+
+count=$(cat "$STATE" 2>/dev/null || echo 0)
+
+if [ "$(uci -q get wireless.r4ac_repeater.r4ac_paused)" = "1" ]; then
+	# try again after about 20 minutes
+	if [ "$count" -ge 9 ]; then
+		uci set wireless.r4ac_repeater.disabled=0
+		uci -q delete wireless.r4ac_repeater.r4ac_paused
+		uci commit wireless
+		rm -f "$STATE"
+		wifi reload
+	else
+		echo $((count + 1)) > "$STATE"
+	fi
+	exit 0
+fi
+
+# switched off by hand: nothing to do
+[ "$(uci -q get wireless.r4ac_repeater.disabled)" = "1" ] && exit 0
+
+if [ "$(ifstatus wwan | jsonfilter -e '@.up')" = "true" ]; then
+	rm -f "$STATE"
+elif [ "$count" -ge 2 ]; then
+	logger -t r4ac-repeater "cannot reach the other Wi-Fi, pausing the repeater link"
+	uci set wireless.r4ac_repeater.disabled=1
+	uci set wireless.r4ac_repeater.r4ac_paused=1
+	uci commit wireless
+	rm -f "$STATE"
+	wifi reload
+else
+	echo $((count + 1)) > "$STATE"
+fi
+exit 0

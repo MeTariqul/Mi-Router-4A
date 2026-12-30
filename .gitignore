@@ -1,0 +1,28 @@
+# Private: never publish
+CONTEXT.md
+PRODUCT_PLAN.md
+.claude/
+.env*
+*.bat
+backups/
+
+# Separate project with its own repository
+HotZone/
+
+# Old copies and one-off scripts
+_original_v1/
+_removed_hotspot/
+/*.py
+/*.ps1
+R4AC-OpenWrt/overlay/www/js/
+
+# Build output and caches (attach firmware to a GitHub release instead)
+R4AC-OpenWrt/output/
+dist/
+build/
+*.spec
+*.exe
+*.bin
+__pycache__/
+.pytest_cache/
+*.log
